@@ -246,3 +246,15 @@ def test_non_utf8_console(project: Path) -> None:
     out = Out(stream=buf, color=False)
     assert out.unicode is False
     out.print("plain ascii")
+
+
+def test_os_errors_are_reported_cleanly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, run) -> None:
+    import stamp.cli as cli
+
+    def boom(_root):
+        raise PermissionError(13, "Access is denied", str(tmp_path / ".stamp"))
+
+    monkeypatch.setattr(cli, "init_project", boom)
+    code, out, err = run("init", str(tmp_path))
+    assert code == EXIT_USAGE
+    assert "permission denied" in err and "Traceback" not in err

@@ -446,13 +446,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     except StampError as exc:
         print(f"stamp: error: {exc}", file=sys.stderr)
         return exc.exit_code
-    except KeyboardInterrupt:
-        print("stamp: interrupted", file=sys.stderr)
-        return 130
     except BrokenPipeError:  # e.g. `stamp log | head`
         with contextlib.suppress(OSError):
             sys.stdout = open(os.devnull, "w")  # noqa: SIM115
         return EXIT_OK
+    except PermissionError as exc:
+        print(f"stamp: error: permission denied: {exc.filename or exc}", file=sys.stderr)
+        return EXIT_USAGE
+    except OSError as exc:
+        print(f"stamp: error: {exc.strerror or exc}: {exc.filename or ''}".rstrip(": "), file=sys.stderr)
+        return EXIT_USAGE
+    except KeyboardInterrupt:
+        print("stamp: interrupted", file=sys.stderr)
+        return 130
 
 
 if __name__ == "__main__":  # pragma: no cover
