@@ -1,0 +1,14 @@
+- id: stamp-audit
+  name: stamp audit
+  description: Fail if the Stamp ledger's hash chain has been tampered with.
+  entry: stamp audit
+  language: python
+  pass_filenames: false
+  always_run: true
+- id: stamp-verify
+  name: stamp verify
+  description: Fail if any stamped file no longer matches its fingerprint.
+  entry: stamp verify
+  language: python
+  pass_filenames: false
+  always_run: true
