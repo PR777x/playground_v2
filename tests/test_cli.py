@@ -235,3 +235,14 @@ def test_source_date_epoch(project: Path, run, monkeypatch: pytest.MonkeyPatch) 
 def test_usage_errors(run) -> None:
     assert run()[0] == EXIT_USAGE
     assert run("bogus")[0] == EXIT_USAGE
+
+
+def test_non_utf8_console(project: Path) -> None:
+    import io
+
+    from stamp.cli import Out
+
+    buf = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    out = Out(stream=buf, color=False)
+    assert out.unicode is False
+    out.print("plain ascii")

@@ -277,7 +277,7 @@ def verify_receipt(
         Check(
             "merkle-proof",
             incl,
-            f"leaf {index} of {size} is included in root {root_hex[:16]}…"
+            f"leaf {index} of {size} is included in root {root_hex[:16]}..."
             if incl
             else "inclusion proof does not reach the batch root",
         )
@@ -296,7 +296,7 @@ def verify_receipt(
                     same,
                     "file matches the stamped fingerprint"
                     if same
-                    else f"file sha256 {digest[:16]}… differs from stamped {entry.sha256[:16]}…",
+                    else f"file sha256 {digest[:16]}... differs from stamped {entry.sha256[:16]}...",
                 )
             )
 

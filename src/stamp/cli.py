@@ -37,6 +37,8 @@ class Out:
                 and os.environ.get("TERM") != "dumb"
             )
         self.color = bool(color)
+        enc = (getattr(self.stream, "encoding", None) or "").lower().replace("-", "")
+        self.unicode = enc.startswith("utf")
 
     def c(self, text: str, code: str) -> str:
         return f"\033[{code}m{text}\033[0m" if self.color else text
@@ -310,7 +312,8 @@ def cmd_verify_receipt(args: argparse.Namespace, out: Out) -> int:
             f"Receipt for {out.bold(str(f.get('path')))} stamped {hdr.get('time')} in batch #{hdr.get('seq')}"
         )
         for c in checks:
-            mark = out.green("✓") if c.ok else out.red("✗")
+            yes, no = ("✓", "✗") if out.unicode else ("+", "x")
+            mark = out.green(yes) if c.ok else out.red(no)
             out.print(f"  {mark} {c.name:<13} {c.detail}")
         out.print(out.green("VALID") if ok else out.red("INVALID"))
     return EXIT_OK if ok else EXIT_MISMATCH
@@ -427,6 +430,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    # Never crash on consoles that cannot encode a path or symbol (e.g. cp1252).
+    for stream in (sys.stdout, sys.stderr):
+        with contextlib.suppress(AttributeError, ValueError, OSError):
+            stream.reconfigure(errors="replace")  # type: ignore[union-attr]
     parser = build_parser()
     try:
         args = parser.parse_args(argv)
