@@ -6,7 +6,7 @@ commit next to your code. Later you can prove a file existed, byte for byte, at 
 given point in history, and you can catch it if anyone edits the files *or* the
 ledger.
 
-- **Zero dependencies.** Pure Python standard library, 3.9+.
+- **Zero dependencies.** Pure Python standard library, 3.10+.
 - **Git-like workflow.** `init`, `add`, `status`, `verify`, `log`, `history`.
 - **Tamper-evident history.** Every batch is chained to the previous one; `stamp audit` re-derives every hash.
 - **Portable receipts.** Export a small JSON proof for one file (a Merkle inclusion proof) that anyone can verify offline without the rest of the ledger.
